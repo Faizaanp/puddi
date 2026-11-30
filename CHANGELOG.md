@@ -14,6 +14,7 @@ All notable changes to Puddi are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- `pud fmt` rejects mixed package-directory and `.pud` file operands instead of silently ignoring the extra operands. [#10](https://github.com/puddi-lang/puddi/issues/10)
 - `pud add --name` requires a value instead of silently defaulting.
 - `pud doc` preserves paragraph breaks in module documentation.
 - Integer literals too large for the compiler's integer representation report an error instead of wrapping.
