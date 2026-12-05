@@ -232,7 +232,10 @@ fn __fs_mkdir(path: Str) -> Result<(), Str> {
         if part == "" { continue }
         cur = if cur == "" { part } else if cur == "/" { "/{part}" } else { "{cur}/{part}" }
         match __fs_stat(cur) {
-            Ok(_) -> {}
+            Ok(s) -> match s.type_ {
+                __w_wasi_filesystem_types.DescriptorType.Directory -> {}
+                _ -> return Err(__io_err(__w_wasi_filesystem_types.ErrorCode.NotDirectory))
+            }
             Err(_) -> {
                 let (d, rel) = __resolve_path(cur)?
                 match d.create_directory_at(rel) {
