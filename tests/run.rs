@@ -140,3 +140,37 @@ fn pud_add_name_requires_value() {
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(stderr.contains("--name needs a value"), "{stderr}");
 }
+
+#[test]
+fn create_dir_rejects_file_component() {
+    let dir = std::env::temp_dir().join(format!("puddi-create-dir-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = dir.join("create_dir.pud");
+    std::fs::write(&src, r#"
+import std.fs
+
+fn show(name: Str, r: Result<(), fs.IoErr>) {
+    match r {
+        Ok(_) -> print("{name}: Ok")
+        Err(_) -> print("{name}: Err")
+    }
+}
+
+fn main() {
+    fs.write("f", "hello").unwrap()
+    show("file", fs.create_dir("f"))
+    show("file-component", fs.create_dir("f/sub"))
+    show("dir-first", fs.create_dir("d"))
+    show("dir-again", fs.create_dir("d"))
+}
+"#).unwrap();
+    let out = pud().current_dir(&dir).arg("run").arg(&src).output().unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(out.status.success(), "{text}");
+    assert!(text.contains("file: Err"), "{text}");
+    assert!(text.contains("file-component: Err"), "{text}");
+    assert!(text.contains("dir-first: Ok"), "{text}");
+    assert!(text.contains("dir-again: Ok"), "{text}");
+}
