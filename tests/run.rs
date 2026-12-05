@@ -174,3 +174,27 @@ fn main() {
     assert!(text.contains("dir-first: Ok"), "{text}");
     assert!(text.contains("dir-again: Ok"), "{text}");
 }
+
+#[test]
+fn todo_example_reports_load_failure() {
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/todo");
+
+    // The bundled example still succeeds and prints exactly the same output.
+    let ok = pud().arg("run").current_dir(&example).output().unwrap();
+    assert!(ok.status.success(), "{:?}", ok);
+    let ok_text = format!("{}{}", String::from_utf8_lossy(&ok.stdout), String::from_utf8_lossy(&ok.stderr));
+    assert_eq!(ok_text, "2 of 4 left\n - add async\n - publish packages\n");
+
+    // A copy without todos.json must fail with an error instead of exiting 0.
+    let dir = std::env::temp_dir().join(format!("puddi-todo-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::copy(example.join("pud.toml"), dir.join("pud.toml")).unwrap();
+    std::fs::copy(example.join("src/main.pud"), dir.join("src/main.pud")).unwrap();
+    let out = pud().arg("run").current_dir(&dir).output().unwrap();
+    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(!out.status.success(), "todo example exited successfully on load failure: {text}");
+    assert!(text.contains("error:"), "{text}");
+    assert!(text.contains("not found"), "{text}");
+}

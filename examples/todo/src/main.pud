@@ -50,14 +50,8 @@ fn load(path: Str) -> Result<List<Todo>, AppErr> {
     decode(json.parse(text)?)
 }
 
-fn main() {
-    let todos = match load("todos.json") {
-        Ok(t) -> t
-        Err(e) -> {
-            print("could not load: {e}")
-            return
-        }
-    }
+fn main() -> Result<(), AppErr> {
+    let todos = load("todos.json")?
 
     let pending = todos.filter(|t| !t.done)
     print("{pending.len()} of {todos.len()} left")
@@ -65,6 +59,7 @@ fn main() {
     for t in pending {
         print(" - {t.title}")
     }
+    Ok(())
 }
 
 test "empty list has nothing pending" {
