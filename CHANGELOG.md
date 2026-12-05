@@ -15,6 +15,7 @@ All notable changes to Puddi are recorded here. The format follows [Keep a Chang
 ### Fixed
 
 - The todo example returns a failing exit status when `todos.json` cannot be loaded. [#20](https://github.com/puddi-lang/puddi/issues/20)
+- `std.fs.create_dir` reports an error when a path component is an existing regular file instead of silently succeeding. [#19](https://github.com/puddi-lang/puddi/issues/19)
 - `pud add --name` requires a value instead of silently defaulting.
 - `pud doc` preserves paragraph breaks in module documentation.
 - Integer literals too large for the compiler's integer representation report an error instead of wrapping.
